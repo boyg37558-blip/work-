@@ -1,3 +1,27 @@
+        <!-- Product: XENON OS -->
+        <div class="card" data-category="software" data-name="XENON OS Ultra-Fast Custom ROM Performance Engine Android">
+          <span class="card-badge">-80%</span>
+          <a href="product.html?id=xenon-os" class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600" alt="XENON OS Custom ROM" class="card-img" />
+          </a>
+          <div class="card-body">
+            <span class="card-category">Android OS • Performance Tuning</span>
+            <a href="product.html?id=xenon-os" class="card-title">XENON OS — Ultra-Fast Custom ROM & Performance Engine</a>
+            <div class="rating">★★★★★ <span>(1,650)</span></div>
+            <p class="card-desc">Zero bloatware, 120 FPS gaming kernel & 1-Click Desktop Flasher for Windows & Mac. 1-Year Warranty included.</p>
+            <div class="card-footer">
+              <div class="price-wrap">
+                <span class="price">$79</span>
+                <span class="price-old">$399</span>
+              </div>
+              <div class="btn-wrap">
+                <a href="product.html?id=xenon-os" class="details-link">Details</a>
+                <button class="btn btn-buy" onclick="buyProduct('xenon-os', 'XENON OS — Ultra-Fast Custom ROM', 79)">Buy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1345,28 +1369,6 @@
             </div>
           </div>
         </div>
-
-        <!-- 5. MrBeast 2,000+ Viral Reels & Shorts Vault -->
-        <div class="product-card" data-title="MrBeast 2,000+ Viral Reels & Shorts Mega Vault (Part 1 & 2)">
-          <span class="card-badge" style="background:#ef4444; color:#fff; font-weight:800;">🔥 VIRAL</span>
-          <a href="product.html?id=mrbeast-viral-vault" class="card-img-wrap">
-            <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=600" alt="MrBeast Viral Clips Vault" class="card-img" />
-          </a>
-          <div class="card-body">
-            <span class="card-category">Viral Shorts & Reels • 4K Clips</span>
-            <a href="product.html?id=mrbeast-viral-vault" class="card-title">MrBeast 2,000+ Viral Reels & Shorts Mega Vault (Part 1 & 2)</a>
-            <div class="rating">★★★★★ <span>(3,480)</span></div>
-            <div class="price-row">
-              <span class="old-price">$299</span>
-              <span class="current-price">$49</span>
-            </div>
-            <div class="delivery-info">Ships <span>FREE</span> by Instant Digital Download (1-Yr Warranty)</div>
-            <div class="card-actions">
-              <button class="add-btn" onclick="addToCart('MrBeast Viral Reels Vault', 49)">Add to Cart</button>
-              <a href="product.html?id=mrbeast-viral-vault" class="details-btn">Details →</a>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -1718,28 +1720,6 @@
             </div>
           </div>
         </div>
-
-        <!-- 18. XENON OS Custom ROM -->
-        <div class="product-card" data-title="XENON OS - Ultra-Fast Custom ROM & Performance Engine">
-          <span class="card-badge">-80%</span>
-          <a href="product.html?id=xenon-os" class="card-img-wrap">
-            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600" alt="XENON OS Custom ROM" class="card-img" />
-          </a>
-          <div class="card-body">
-            <span class="card-category">Android OS • Performance Tuning</span>
-            <a href="product.html?id=xenon-os" class="card-title">XENON OS — Ultra-Fast Custom ROM & Performance Engine</a>
-            <div class="rating">★★★★★ <span>(1,650)</span></div>
-            <div class="price-row">
-              <span class="old-price">$399</span>
-              <span class="current-price">$79</span>
-            </div>
-            <div class="delivery-info">Ships <span>FREE</span> by Instant Digital Download (1-Yr Warranty)</div>
-            <div class="card-actions">
-              <button class="add-btn" onclick="addToCart('XENON OS Custom ROM', 79)">Add to Cart</button>
-              <a href="product.html?id=xenon-os" class="details-btn">Details →</a>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -1912,6 +1892,9 @@
       cart.push({ title, price });
       updateCartUI();
       showToast(`${title} added to cart!`);
+      if (window.DigiStoreTracker) {
+        window.DigiStoreTracker.trackCheckoutStart("cart", title, price);
+      }
     }
 
     function updateCartUI() {
@@ -1989,9 +1972,25 @@
           },
           onApprove: function(data, actions) {
             return actions.order.capture().then(function(details) {
+              const orderSummary = cart.map(i => i.title).join(' + ') || 'Complete Digital Pack Order';
+              const orderId = (details && details.id) ? details.id : ('DGX-' + Date.now().toString(36).toUpperCase());
+              const amount = total;
               cart = [];
               updateCartUI();
-              window.location.href = 'success.html?name=Complete%20Digital%20Pack%20Order';
+              const goSuccess = function() {
+                window.location.href = 'success.html?order_id=' + encodeURIComponent(orderId) + '&amount=' + encodeURIComponent(amount) + '&name=' + encodeURIComponent(orderSummary);
+              };
+              if (window.DigiStoreTracker) {
+                window.DigiStoreTracker.trackSale({
+                  orderId: orderId,
+                  productId: 'cart-order',
+                  productName: orderSummary,
+                  amount: amount,
+                  paymentMethod: 'PayPal'
+                }).finally(goSuccess);
+              } else {
+                goSuccess();
+              }
             });
           },
           onError: function(err) {
@@ -2232,5 +2231,6 @@
     }
 
   </script>
+  <script src="tracker.js"></script>
 </body>
 </html>
